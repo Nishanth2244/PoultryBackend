@@ -28,6 +28,7 @@ public class HensStockService {
 		hensBatch.setBreed(hensStockRequestdto.getBreed());
 		hensBatch.setDateCreated(LocalDate.now());
 		hensBatch.setBatchCode(hensStockRequestdto.getBatchCode());
+		hensBatch.setWeight(hensStockRequestdto.getWeight());
 		
 		log.info("Stock updated Succesfully");
 		return batchRepository.save(hensBatch);

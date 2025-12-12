@@ -3,6 +3,7 @@ package com.poultry.farm.controller;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -15,8 +16,12 @@ import com.poultry.farm.dto.HensStockRequestdto;
 import com.poultry.farm.entity.Batch;
 import com.poultry.farm.service.HensStockService;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @RestController
 @RequestMapping("/api/hens")
+@CrossOrigin(origins = "*")
 public class HensStockController {
 	
 	@Autowired
@@ -42,6 +47,8 @@ public class HensStockController {
 	        @RequestParam(required = false) String breed,
 	        @RequestParam(required = false) String batchCode
 						) {
+		
+		log.info("REQUEST to update stock");
 	    return hensStockService.updateStock(id, hens, breed, batchCode);
 	}
 }

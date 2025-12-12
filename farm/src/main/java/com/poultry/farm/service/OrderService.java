@@ -2,7 +2,7 @@ package com.poultry.farm.service;
 
 import com.poultry.farm.dto.AdminDeliveryRequest;
 import com.poultry.farm.dto.AdminStatusUpdateRequest;
-import com.poultry.farm.dto.DriverInVendorOrdWrapper;
+import com.poultry.farm.dto.VendorOrderRequest;
 import com.poultry.farm.entity.Batch;
 import com.poultry.farm.entity.Order;
 import com.poultry.farm.entity.OrderStatus;
@@ -30,23 +30,28 @@ public class OrderService {
 
     @Autowired
     private BatchRepository batchRepository;
+    
+    @Autowired
+    private AdminDeliveryRequest adminDeliveryRequest;
 
     // Vendor places order
-    public Order placeVendorOrder(DriverInVendorOrdWrapper request) {
+    public Order placeVendorOrder(VendorOrderRequest request) {
+    	
         // Validate batch
-        Batch batch = batchRepository.findById(request.getVendorOrderRequest().getBatchId())
-                .orElseThrow(() -> new ResourceNotFoundException("Batch not found with id: " + request.getVendorOrderRequest().getBatchId()));
+        Batch batch = batchRepository.findById(request.getBatchId())
+                .orElseThrow(() -> new ResourceNotFoundException("Batch not found with id: " + request.getBatchId()));
 
         // Check availability
-        if (batch.getAvailableHens() < request.getVendorOrderRequest().getQuantity()) {
+        if (batch.getAvailableHens() < request.getQuantity()) {
             throw new InsufficientStockException(
-                    "Requested quantity: " + request.getVendorOrderRequest().getQuantity() +
+                    "Requested quantity: " + request.getQuantity() +
                             ", Available: " + batch.getAvailableHens()
             );
         }
 
         // Update batch availability
-        batch.setAvailableHens(batch.getAvailableHens() - request.getVendorOrderRequest().getQuantity());
+        batch.setWeight(batch.getWeight() - request.getWeight());
+        batch.setAvailableHens(batch.getAvailableHens() - request.getQuantity());
         batchRepository.save(batch);
 
         // Create and save order
@@ -55,14 +60,13 @@ public class OrderService {
         order.setBatchId(batch.getId());
         order.setBatchCode(batch.getBatchCode());
         order.setBreed(batch.getBreed()); // Store breed info
-        order.setQuantity(request.getVendorOrderRequest().getQuantity());
-        order.setVendorName(request.getVendorOrderRequest().getVendorName());
-        order.setPhoneNumber(request.getVendorOrderRequest().getPhoneNumber());
-        order.setShopName(request.getVendorOrderRequest().getShopName());
-        order.setDeliveryDate(request.getVendorOrderRequest().getDeliveryDate());
-        order.setDriverName(request.getDriverInfoRequestdto().getDriverName());
-        order.setDriverPhone(request.getDriverInfoRequestdto().getDriverNo());
-        order.setVehicleNumber(request.getDriverInfoRequestdto().getVehicleNumber());
+        order.setQuantity(request.getQuantity());
+        order.setWeight(request.getWeight());
+        order.setVendorName(request.getVendorName());
+        order.setPhoneNumber(request.getPhoneNumber());
+        order.setShopName(request.getShopName());
+        order.setAddress(request.getAddress());
+        order.setDeliveryDate(request.getDeliveryDate());
         order.setOrderDate(LocalDateTime.now());
         order.setStatus(OrderStatus.PENDING);
 
@@ -70,8 +74,8 @@ public class OrderService {
     }
 
     // Get orders by status (for admin)
-    public List<Order> getOrdersByStatus(OrderStatus status) {
-        return orderRepository.findByStatus(status);
+    public List<Order> getOrders() {
+        return orderRepository.findAll();
     }
 
     // Get specific order by ID
@@ -113,9 +117,9 @@ public class OrderService {
         Order order = getOrderById(orderId);
 
         // Validate order status
-        if (order.getStatus() != OrderStatus.APPROVED) {
-            throw new InvalidOrderStateException("Order must be APPROVED before adding delivery details");
-        }
+//        if (order.getStatus() != OrderStatus.APPROVED) {
+//            throw new InvalidOrderStateException("Order must be APPROVED before adding delivery details");
+//        }
 
         // Set delivery details
         order.setVehicleNumber(request.getVehicleNumber());
@@ -123,7 +127,11 @@ public class OrderService {
         order.setDriverPhone(request.getDriverPhone());
         order.setActualDeliveryTime(request.getActualDeliveryTime());
         order.setStatus(OrderStatus.DISPATCHED);
-
+        order.setReceivedWeight(request.getWeight());
+        order.setReceivedQuantity(request.getQuantity());
+        order.setPricePerKg(request.getPricePerKg());
+        order.setTotalPrice(request.getTotalAmount());
+        
         return orderRepository.save(order);
     }
 

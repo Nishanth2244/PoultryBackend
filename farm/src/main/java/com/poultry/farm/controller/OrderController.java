@@ -2,7 +2,6 @@ package com.poultry.farm.controller;
 
 import com.poultry.farm.dto.AdminDeliveryRequest;
 import com.poultry.farm.dto.AdminStatusUpdateRequest;
-import com.poultry.farm.dto.DriverInVendorOrdWrapper;
 import com.poultry.farm.dto.VendorOrderRequest;
 import com.poultry.farm.entity.Batch;
 import com.poultry.farm.entity.Order;
@@ -36,15 +35,15 @@ public class OrderController {
 
     // POST: Vendor places order (creates PENDING order)
     @PostMapping("/vendor/place-order")
-    public ResponseEntity<Order> placeVendorOrder(@RequestBody DriverInVendorOrdWrapper request) {
+    public ResponseEntity<Order> placeVendorOrder(@RequestBody VendorOrderRequest request) {
         Order order = orderService.placeVendorOrder(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(order);
     }
 
     // GET: Admin views all pending orders
-    @GetMapping("/admin/pending")
-    public ResponseEntity<List<Order>> getPendingOrders() {
-        List<Order> orders = orderService.getOrdersByStatus(OrderStatus.PENDING);
+    @GetMapping("/admin/allOrders")
+    public ResponseEntity<List<Order>> getAllOrders() {
+        List<Order> orders = orderService.getOrders();
         return ResponseEntity.ok(orders);
     }
 

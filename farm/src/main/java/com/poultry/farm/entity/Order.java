@@ -29,6 +29,7 @@ public class Order {
 
 
     private int quantity;
+    private int weight;
     private LocalDateTime orderDate;
 
     // Status tracking
@@ -39,11 +40,18 @@ public class Order {
     private String vehicleNumber;
     private String driverName;
     private String driverPhone;
+    private String address;
     private LocalDateTime actualDeliveryTime;
 
     private Long batchId;
     private String batchCode;
     private String breed;
+    
+    private Double receivedWeight;
+    private int receivedQuantity;
+    private Double pricePerKg;
+    private Double totalPrice;
+    
 
 }
 
